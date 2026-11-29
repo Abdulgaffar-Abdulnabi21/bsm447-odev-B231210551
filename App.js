@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 
 export default function App() {
   const [bugun] = useState(() => new Date());
   const [dogumlar, setDogumlar] = useState([]);
   const [bilgi, setBilgi] = useState('Doğum kayıtları yükleniyor…');
+  const [arama, setArama] = useState('');
 
   useEffect(() => {
     const istek = new AbortController();
@@ -31,7 +32,7 @@ export default function App() {
 
         const sirali = [...veri.births].sort((a, b) => b.year - a.year);
         setDogumlar(sirali);
-        setBilgi(`${sirali.length} doğum kaydı`);
+        setBilgi('');
       } catch (hata) {
         if (!istek.signal.aborted) setBilgi(`Kayıtlar alınamadı. ${hata.message}`);
       }
@@ -40,6 +41,15 @@ export default function App() {
     dogumlariGetir();
     return () => istek.abort();
   }, [bugun]);
+
+  const sorgu = arama.trim().toLocaleLowerCase('tr-TR');
+  const gorunenDogumlar = dogumlar.filter(({ year, text }) =>
+    `${year} ${text}`.toLocaleLowerCase('tr-TR').includes(sorgu)
+  );
+
+  const sonucBilgisi = gorunenDogumlar.length > 0
+    ? `${gorunenDogumlar.length} doğum kaydı`
+    : 'Sonuç bulunamadı.';
 
   const tarih = bugun.toLocaleDateString('tr-TR', {
     day: 'numeric',
@@ -51,10 +61,23 @@ export default function App() {
     <View style={styles.sayfa}>
       <Text style={styles.baslik}>Tarihte Bugün Doğanlar</Text>
       <Text style={styles.tarih}>{tarih}</Text>
-      <Text>{bilgi}</Text>
+
+      <TextInput
+        style={styles.arama}
+        placeholder="İsim, açıklama veya yıl ara"
+        placeholderTextColor="#58685F"
+        accessibilityLabel="Doğum kayıtlarında ara"
+        value={arama}
+        onChangeText={setArama}
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="search"
+      />
+
+      <Text>{bilgi || sonucBilgisi}</Text>
 
       <FlatList
-        data={dogumlar}
+        data={gorunenDogumlar}
         keyExtractor={(kayit) => `${kayit.year}-${kayit.text}`}
         renderItem={({ item }) => (
           <View style={styles.satir}>
@@ -78,6 +101,16 @@ const styles = StyleSheet.create({
   },
   baslik: { fontSize: 28, fontWeight: 'bold', color: '#203329' },
   tarih: { fontSize: 18, color: '#436954', marginVertical: 6 },
+  arama: {
+    borderWidth: 1,
+    borderColor: '#87998B',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginVertical: 8,
+    backgroundColor: '#FFFFFF',
+    color: '#203329',
+  },
   satir: {
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
