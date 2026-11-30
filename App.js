@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
-
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 export default function App() {
   const [bugun] = useState(() => new Date());
   const [dogumlar, setDogumlar] = useState([]);
   const [bilgi, setBilgi] = useState('Doğum kayıtları yükleniyor…');
   const [arama, setArama] = useState('');
+  const [sonAramalar, setSonAramalar] = useState([]);
 
+  function aramayiUygula(metin) {
+    const kelime = metin.trim();
+    setArama(kelime);
+
+    if (!kelime) return;
+
+    const sorgu = kelime.toLocaleLowerCase('tr-TR');
+
+    setSonAramalar((onceki) => {
+      const kalanlar = onceki.filter(
+        (eski) => eski.toLocaleLowerCase('tr-TR') !== sorgu
+      );
+
+      return [kelime, ...kalanlar].slice(0, 5);
+    });
+  }
   useEffect(() => {
     const istek = new AbortController();
 
@@ -69,11 +85,31 @@ export default function App() {
         accessibilityLabel="Doğum kayıtlarında ara"
         value={arama}
         onChangeText={setArama}
+        onSubmitEditing={({ nativeEvent }) => aramayiUygula(nativeEvent.text)}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
       />
+      {sonAramalar.length > 0 && (
+        <View>
+          <Text>Son aramalar</Text>
 
+          <View style={styles.sonAramalar}>
+            {sonAramalar.map((kelime) => (
+              <Pressable
+                key={kelime.toLocaleLowerCase('tr-TR')}
+                style={styles.aramaDugmesi}
+                accessibilityRole="button"
+                onPress={() => aramayiUygula(kelime)}
+              >
+                <Text numberOfLines={1} style={styles.aramaDugmeYazisi}>
+                  {kelime}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
       <Text>{bilgi || sonucBilgisi}</Text>
 
       <FlatList
@@ -93,6 +129,22 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  sonAramalar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginVertical: 8,
+  },
+  aramaDugmesi: {
+    maxWidth: '100%',
+    backgroundColor: '#DCEBDF',
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  aramaDugmeYazisi: {
+    color: '#203329',
+  },
   sayfa: {
     flex: 1,
     paddingTop: 60,
