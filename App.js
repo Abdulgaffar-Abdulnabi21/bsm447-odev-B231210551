@@ -2,17 +2,47 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import DetayEkrani from './DetayEkrani';
+import KaydedilenlerEkrani from './KaydedilenlerEkrani';
 
 const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function AnaSekmeler() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        tabBarActiveTintColor: '#436954',
+        headerStyle: { backgroundColor: '#FAF7EF' },
+        headerTintColor: '#203329',
+        tabBarIcon: ({ color, size }) => (
+          <Text style={{ color, fontSize: size }}>
+            {route.name === 'Liste' ? '≡' : '★'}
+          </Text>
+        ),
+      })}
+    >
+      <Tab.Screen
+        name="Liste"
+        component={ListeEkrani}
+        options={{ headerShown: false }}
+      />
+      <Tab.Screen
+        name="Kaydedilenler"
+        component={KaydedilenlerEkrani}
+      />
+    </Tab.Navigator>
+  );
+}
 
 export default function App() {
   return (
     <NavigationContainer>
       <Stack.Navigator>
         <Stack.Screen
-          name="Liste"
-          component={ListeEkrani}
+          name="AnaSekmeler"
+          component={AnaSekmeler}
           options={{ headerShown: false }}
         />
         <Stack.Screen
@@ -24,7 +54,6 @@ export default function App() {
     </NavigationContainer>
   );
 }
-
 function ListeEkrani() {
   const navigation = useNavigation();
 
